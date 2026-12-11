@@ -87,6 +87,7 @@
 		symbol: string;
 		name: string;
 		unit?: string;
+		description?: string | null;
 		min?: number;
 		max?: number;
 		direction?: 'max' | 'min';
@@ -802,16 +803,22 @@
 					.attr('ry', 2);
 
 				// Axis name with direction indicator
-				svgElement
+				// Axis name with objective description tooltip
+				const axisLabel = svgElement
 					.append('text')
 					.attr('class', 'axis-label')
-					.attr('x', x - 5) // Position to the right of the colored square
-					.attr('y', -8) // Position just above the chart area
-					.attr('text-anchor', 'start') // Left-align text
+					.attr('x', x - 5)
+					.attr('y', -8)
+					.attr('text-anchor', 'start')
 					.style('font-size', '12px')
 					.style('font-weight', 'bold')
 					.style('fill', '#333')
-					.text(dim.name + (dim.unit ? ` (${dim.unit})` : '')); // Include unit if available
+					.text(dim.name + (dim.unit ? ` (${dim.unit})` : ''));
+
+				// Show objective description on hover
+				if (dim.description?.trim()) {
+					axisLabel.style('cursor', 'help').append('title').text(dim.description);
+				}
 
 				// Add an arrow if direction is specified
 				if (dim.direction) {
