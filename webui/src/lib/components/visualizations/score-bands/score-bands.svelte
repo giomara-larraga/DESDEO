@@ -46,6 +46,7 @@
 	export let axisPositions: number[] = [];
 	export let axisSigns: number[] = [];
 	export let axisDirections: ('min' | 'max')[] = [];
+	export let axisDescriptions: string[] = [];
 	export let axisUnits: string[] = [];
 	export let groups: number[] = [];
 	export let options: {
@@ -90,6 +91,7 @@
 	$: sortedAxisPositions = effectiveAxisOrder.map((i) => axisPositions[i]);
 	$: sortedAxisSigns = effectiveAxisOrder.map((i) => axisSigns[i]);
 	$: sortedAxisDirections = effectiveAxisOrder.map((i) => axisDirections[i]);
+	$: sortedAxisDescriptions = effectiveAxisOrder.map((i) => axisDescriptions[i]);
 	$: sortedUnits = effectiveAxisOrder.map((i) => axisUnits[i]);
 	$: sortedData = normalizedData.map((row) => effectiveAxisOrder.map((i) => row[i]));
 
@@ -316,6 +318,11 @@
 				)
 				.style('cursor', 'pointer');
 
+			const description = sortedAxisDescriptions[sortedIndex];
+
+			if (description?.trim()) {
+				axisLabel.append('title').text(description);
+			}
 			// Add click handler for axis label selection
 			if (onAxisSelect) {
 				axisLabel.on('click', (event) => {
@@ -394,6 +401,9 @@
 		axisNames,
 		axisPositions,
 		axisSigns,
+		axisDirections,
+		axisDescriptions,
+		axisUnits,
 		groups,
 		options,
 		effectiveClusterVisibility,

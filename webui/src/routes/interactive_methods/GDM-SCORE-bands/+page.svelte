@@ -2136,6 +2136,7 @@
 								clusterColors={cluster_colors}
 								axisOptions={axis_options}
 								axisOrder={effective_axis_order}
+								axisDescriptions={SCOREBands.axisDescriptions}
 								onBandSelect={selectLearningBand}
 								onAxisSelect={handle_axis_select}
 								selectedBand={learningState.selectedBand}
@@ -2255,6 +2256,7 @@
 								axisSigns={SCOREBands.axisSigns}
 								axisDirections={SCOREBands.axisDirections}
 								axisUnits={SCOREBands.axisUnits}
+								axisDescriptions={SCOREBands.axisDescriptions}
 								groups={SCOREBands.clusterIds}
 								{options}
 								bands={SCOREBands.bands}
