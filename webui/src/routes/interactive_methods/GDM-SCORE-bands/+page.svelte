@@ -311,9 +311,7 @@
 		return counts;
 	});
 
-	let maximumBandVotes = $derived(
-		Math.max(0, ...Object.values(votes_per_cluster))
-	);
+	let maximumBandVotes = $derived(Math.max(0, ...Object.values(votes_per_cluster)));
 
 	// Per-decision-maker voting status, used by the owner to monitor progress.
 	type VoterStatus = {
@@ -562,6 +560,7 @@
 				axisSigns: [] as number[],
 				axisDirections: [] as ('min' | 'max')[],
 				axisUnits: [] as string[],
+				axisDescriptions: [] as string[],
 				data: [] as number[][],
 				bands: {},
 				medians: {},
@@ -626,6 +625,15 @@
 				);
 				if (objective) {
 					return objective.unit || '';
+				}
+				return ''; // Default to empty string if not found
+			}),
+			axisDescriptions: rawAxisNames.map((axisName) => {
+				const objective = data.problem.objectives?.find(
+					(obj) => obj.name === axisName || obj.symbol === axisName
+				);
+				if (objective) {
+					return objective.description || '';
 				}
 				return ''; // Default to empty string if not found
 			}),
@@ -1518,12 +1526,7 @@
 	}
 
 	async function updateMinimumVotes() {
-		if (
-			isUpdatingMinimumVotes ||
-			!isOwner ||
-			!isConsensusPhase ||
-			!have_all_confirmed
-		) {
+		if (isUpdatingMinimumVotes || !isOwner || !isConsensusPhase || !have_all_confirmed) {
 			return;
 		}
 
@@ -1539,18 +1542,13 @@
 		isUpdatingMinimumVotes = true;
 
 		try {
-			const result = await callGSCOREBandsAPI(
-				'consensus/minimum-votes',
-				{
-					group_session_id: data.groupSession.id,
-					minimum_votes: selectedMinimumVotes
-				}
-			);
+			const result = await callGSCOREBandsAPI('consensus/minimum-votes', {
+				group_session_id: data.groupSession.id,
+				minimum_votes: selectedMinimumVotes
+			});
 
 			if (!result.success) {
-				throw new Error(
-					result.error ?? 'Failed to update minimum votes.'
-				);
+				throw new Error(result.error ?? 'Failed to update minimum votes.');
 			}
 
 			minimumVotes = selectedMinimumVotes;
@@ -1619,13 +1617,9 @@
 
 			if (result.success && result.data) {
 				votes_and_confirms = result.data;
-				if (
-					result.data.phase === 'consensus' &&
-					typeof result.data.minimum_votes === 'number'
-				) {
+				if (result.data.phase === 'consensus' && typeof result.data.minimum_votes === 'number') {
 					const savedValue = result.data.minimum_votes;
-					const iterationChanged =
-						minimumVotesIterationId !== groupIterationId;
+					const iterationChanged = minimumVotesIterationId !== groupIterationId;
 
 					if (iterationChanged || minimumVotes !== savedValue) {
 						minimumVotes = savedValue;
@@ -2094,37 +2088,35 @@
 				<main class="space-y-4">
 					<div class="bg-card rounded-lg border shadow-sm">
 						<div class="flex items-center justify-between border-b px-4 py-3">
-							
-								<div>
-									{#if personalExplorationStack.length > 0}
-										{@const currentExploration =
-											personalExplorationStack[personalExplorationStack.length - 1]}
+							<div>
+								{#if personalExplorationStack.length > 0}
+									{@const currentExploration =
+										personalExplorationStack[personalExplorationStack.length - 1]}
 
-										<h2 class="text-sm font-semibold">Personal exploration</h2>
+									<h2 class="text-sm font-semibold">Personal exploration</h2>
 
-										<p
-											class="
+									<p
+										class="
 					text-muted-foreground mt-1
 					text-xs
 				"
-										>
-											Exploring inside band
-											{currentExploration.parentClusterId}. This view is private.
-										</p>
-									{:else}
-										<h2 class="text-sm font-semibold">Explore the solution space</h2>
+									>
+										Exploring inside band
+										{currentExploration.parentClusterId}. This view is private.
+									</p>
+								{:else}
+									<h2 class="text-sm font-semibold">Explore the solution space</h2>
 
-										<p
-											class="
+									<p
+										class="
 					text-muted-foreground mt-1
 					text-xs
 				"
-										>
-											Your exploration is private and does not affect the group.
-										</p>
-									{/if}
-								</div>
-							
+									>
+										Your exploration is private and does not affect the group.
+									</p>
+								{/if}
+							</div>
 						</div>
 
 						<div class="h-[520px] p-4">
@@ -2156,6 +2148,7 @@
 						axisNames={SCOREBands.axisNames}
 						axisDirections={SCOREBands.axisDirections}
 						axisUnits={SCOREBands.axisUnits}
+						axisDescriptions={SCOREBands.axisDescriptions}
 						bands={clusterBandRows}
 						selectedBand={learningState.selectedBand}
 						onBandSelect={selectLearningBand}
@@ -2315,6 +2308,7 @@
 						bands={clusterBandRows}
 						axisDirections={SCOREBands.axisDirections}
 						axisUnits={SCOREBands.axisUnits}
+						axisDescriptions={SCOREBands.axisDescriptions}
 						selectedBand={selected_band}
 						onBandSelect={handle_band_select}
 					/>
@@ -2356,7 +2350,7 @@
 						onMinimumVotesChange: (value: number) => {
 							selectedMinimumVotes = value;
 						},
-						onUpdateMinimumVotes: updateMinimumVotes,
+						onUpdateMinimumVotes: updateMinimumVotes
 					}}
 				/>
 			</div>
