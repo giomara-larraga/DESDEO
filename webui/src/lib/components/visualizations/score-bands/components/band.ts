@@ -56,8 +56,58 @@ export function drawPreCalculatedCluster(
 		}
 	}
 
+	// Check whether the band has zero width across all objectives
+	const isCollapsedBand =
+		axisNames.length > 0 &&
+		low.every((value, i) => value === high[i]);
+
 	// --- Draw Band ---
 	if (options.bands) {
+		if (isCollapsedBand) {
+        // Draw a line when the band has zero area
+        const line = d3
+            .line<number>()
+            .x((_, i) => xPositions[i])
+            .y((value, i) => yScales[i](value))
+            .curve(d3.curveMonotoneX);
+
+        const bandElement = svg
+            .append('path')
+            .datum(low)
+            .attr('fill', 'none')
+            .attr('stroke', clusterColor)
+            .attr('stroke-width', isSelected ? 4 : 2.5)
+            .attr('stroke-linecap', 'round')
+            .attr('opacity', isSelected ? 1 : 0.85)
+            .attr('d', line)
+            .style('cursor', 'pointer');
+
+        // Add a marker at each objective axis
+        const markers = svg
+            .selectAll(null)
+            .data(low)
+            .enter()
+            .append('circle')
+            .attr('cx', (_, i) => xPositions[i])
+            .attr('cy', (value, i) => yScales[i](value))
+            .attr('r', isSelected ? 5 : 3.5)
+            .attr('fill', clusterColor)
+            .attr('stroke', isSelected ? '#000' : clusterColor)
+            .attr('stroke-width', 1)
+            .style('cursor', 'pointer');
+
+        if (onBandSelect) {
+            bandElement.on('click', (event: MouseEvent) => {
+                event.stopPropagation();
+                onBandSelect(isSelected ? null : clusterId);
+            });
+
+            markers.on('click', (event: MouseEvent) => {
+                event.stopPropagation();
+                onBandSelect(isSelected ? null : clusterId);
+            });
+        }
+    } else {
 		const area = d3
 			.area<number>()
 			.x((_, i) => xPositions[i])
@@ -82,9 +132,10 @@ export function drawPreCalculatedCluster(
 			});
 		}
 	}
+	}
 
 	// --- Draw Median ---
-	if (options.medians) {
+	if (options.medians && !(options.bands && isCollapsedBand)) {
 		const line = d3
 			.line<number>()
 			.x((_, i) => xPositions[i])
