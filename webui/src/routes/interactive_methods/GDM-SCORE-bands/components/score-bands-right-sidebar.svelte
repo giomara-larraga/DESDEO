@@ -410,59 +410,50 @@
 							{/if}
 
 							{#if consensus.haveAllConfirmed}
-    <div class="space-y-2 rounded-md border p-3">
-        <label
-            for="minimum-votes"
-            class="text-sm font-medium"
-        >
-            Minimum votes to retain a band
-        </label>
+								<div class="space-y-2 rounded-md border p-3">
+									<label for="minimum-votes" class="text-sm font-medium">
+										Minimum votes to retain a band
+									</label>
 
-        <select
-            id="minimum-votes"
-            class="bg-background w-full rounded-md border px-3 py-2 text-sm"
-            value={consensus.minimumVotes}
-            disabled={consensus.isUpdatingMinimumVotes ||
-                consensus.isContinuingConsensus ||
-                consensus.isAdvancingToDecision}
-            onchange={(event) =>
-                consensus.onMinimumVotesChange(
-                    Number(event.currentTarget.value)
-                )}
-        >
-            {#each Array.from(
-                { length: consensus.maximumBandVotes },
-                (_, index) => index + 1
-            ) as count}
-                <option value={count}>{count}</option>
-            {/each}
-        </select>
+									<select
+										id="minimum-votes"
+										class="bg-background w-full rounded-md border px-3 py-2 text-sm"
+										value={consensus.minimumVotes}
+										disabled={consensus.isUpdatingMinimumVotes ||
+											consensus.isContinuingConsensus ||
+											consensus.isAdvancingToDecision}
+										onchange={(event) =>
+											consensus.onMinimumVotesChange(Number(event.currentTarget.value))}
+									>
+										{#each Array.from({ length: consensus.maximumBandVotes }, (_, index) => index + 1) as count}
+											<option value={count}>{count}</option>
+										{/each}
+									</select>
 
-        <p class="text-muted-foreground text-xs">
-            Bands receiving at least this many votes will be retained.
-        </p>
+									<p class="text-muted-foreground text-xs">
+										Bands receiving at least this many votes will be retained.
+									</p>
 
-        <Button
-            class="w-full"
-            variant="outline"
-            onclick={consensus.onUpdateMinimumVotes}
-            disabled={consensus.isUpdatingMinimumVotes ||
-                consensus.minimumVotes === consensus.savedMinimumVotes ||
-                consensus.maximumBandVotes < 1}
-        >
-            {consensus.isUpdatingMinimumVotes
-                ? 'Saving...'
-                : 'Save minimum votes'}
-        </Button>
-    </div>
-{/if}
+									<Button
+										class="w-full"
+										variant="outline"
+										onclick={consensus.onUpdateMinimumVotes}
+										disabled={consensus.isUpdatingMinimumVotes ||
+											consensus.minimumVotes === consensus.savedMinimumVotes ||
+											consensus.maximumBandVotes < 1}
+									>
+										{consensus.isUpdatingMinimumVotes ? 'Saving...' : 'Save minimum votes'}
+									</Button>
+								</div>
+							{/if}
 
 							<Button
 								class="w-full"
 								onclick={consensus.onContinueConsensus}
 								disabled={!consensus.haveAllConfirmed ||
 									consensus.isContinuingConsensus ||
-									consensus.isAdvancingToDecision || consensus.minimumVotes !== consensus.savedMinimumVotes ||
+									consensus.isAdvancingToDecision ||
+									consensus.minimumVotes !== consensus.savedMinimumVotes ||
 									consensus.isUpdatingMinimumVotes}
 							>
 								{consensus.isContinuingConsensus ? 'Continuing consensus...' : 'Continue consensus'}
@@ -474,7 +465,8 @@
 								onclick={consensus.onAdvanceToDecision}
 								disabled={!consensus.haveAllConfirmed ||
 									consensus.isContinuingConsensus ||
-									consensus.isAdvancingToDecision || consensus.minimumVotes !== consensus.savedMinimumVotes ||
+									consensus.isAdvancingToDecision ||
+									consensus.minimumVotes !== consensus.savedMinimumVotes ||
 									consensus.isUpdatingMinimumVotes}
 							>
 								{consensus.isAdvancingToDecision
@@ -531,7 +523,9 @@
 					<p class="text-muted-foreground mt-1 text-xs">
 						{decision.isGroupDecisionReached
 							? 'The group decision process is complete.'
-							: 'Select one candidate solution and cast your vote.'}
+							: isDecisionMaker
+								? 'Select one candidate solution and cast your vote.'
+								: 'Monitor the decision makers’ votes and confirmations.'}
 					</p>
 				</div>
 
@@ -603,7 +597,31 @@
 							</p>
 						{/if}
 					{:else if isOwner}
-						<p class="text-muted-foreground text-sm">Voting is still ongoing.</p>
+						<p class="text-muted-foreground pt-3 text-sm">You can monitor the voting progress.</p>
+
+						<div class="space-y-2">
+							{#each decision.voters as voter (voter.id)}
+								<div class="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
+									<span class="font-medium">
+										{voter.username}
+									</span>
+
+									<span class="text-muted-foreground flex items-center gap-2">
+										{#if voter.hasVoted && voter.votedSolutionIndex !== null}
+											Solution {voter.votedSolutionIndex + 1}
+
+											{#if voter.hasConfirmed}
+												<span class="text-green-600"> (Confirmed) </span>
+											{:else}
+												<span>(Not confirmed)</span>
+											{/if}
+										{:else}
+											Not voted
+										{/if}
+									</span>
+								</div>
+							{/each}
+						</div>
 					{/if}
 				</div>
 			</div>
