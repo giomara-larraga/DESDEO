@@ -105,7 +105,7 @@
 	<div class="border-b px-4 py-3">
 		<h3 class="text-sm font-semibold">Current bands</h3>
 		<p class="text-muted-foreground mt-1 text-xs">
-			Each row is a band. Objective cells show the band median.
+			Each row is a band. Objective cells show the median and the [min, max] range.
 		</p>
 	</div>
 
@@ -180,13 +180,23 @@
 						</Table.Cell>
 
 						{#each axisNames as axisName}
+							{@const range = band.objectiveRanges[axisName]}
+
 							<Table.Cell class="text-right">
-								<!-- 
-							{@render RangeCell({
-								range: band.objectiveRanges[axisName],
-								color: band.color
-							})} -->
-								{formatNumber(band.objectiveRanges[axisName].median, 2)}
+								{#if range}
+									<div class="flex flex-col items-end gap-1">
+										<span class="font-medium">
+											{formatNumber(range.median, 2)}
+										</span>
+
+										<span class="text-accent-foreground text-xs">
+											[{formatNumber(range.min, 2)},
+											{formatNumber(range.max, 2)}]
+										</span>
+									</div>
+								{:else}
+									<span class="text-muted-foreground">—</span>
+								{/if}
 							</Table.Cell>
 						{/each}
 					</Table.Row>
