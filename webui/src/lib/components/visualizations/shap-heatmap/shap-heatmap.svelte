@@ -10,6 +10,8 @@
 	 * Text    = SHAP value formatted to 2 decimal places
 	 */
 	import type { ProblemInfo } from '$lib/types';
+	import { IMPROVING_COLOR, IMPAIRING_COLOR } from '$lib/constants';
+	import { formatNumber } from '$lib/helpers';
 
 	interface Props {
 		/** shap_values[output_symbol][input_symbol] = float */
@@ -42,12 +44,21 @@
 	//const absMax = $derived(Math.max(1e-9, ...allValues.map(Math.abs)));
 
 	// ── SVG layout constants ─────────────────────────────────────────────────
-	const CELL = 52;
-	const LABEL_W = 88; // left margin for row labels
-	const TOP_MARGIN = 42; // top margin for rotated column labels
+	let chartWidth = $state(0);
+
+	const LABEL_W = 88;
+	const TOP_MARGIN = 42;
+	const CELL = $derived(Math.max(52, (chartWidth - LABEL_W) / Math.max(1, colSymbols.length)));
 
 	const svgWidth = $derived(LABEL_W + colSymbols.length * CELL);
 	const svgHeight = $derived(TOP_MARGIN + rowSymbols.length * CELL + 8);
+
+	//const CELL = 52;
+	//const LABEL_W = 88; // left margin for row labels
+	//const TOP_MARGIN = 42; // top margin for rotated column labels
+
+	//const svgWidth = $derived(LABEL_W + colSymbols.length * CELL);
+	//const svgHeight = $derived(TOP_MARGIN + rowSymbols.length * CELL + 8);
 
 	// ── Helpers ───────────────────────────────────────────────────────────────
 	function fmt(v: number): string {
@@ -146,11 +157,11 @@
 		const type = contributionType(row, col);
 
 		if (type === 'supportive') {
-			return '#0C7BDC';
+			return IMPROVING_COLOR;
 		}
 
 		if (type === 'limiting') {
-			return '#DC3220';
+			return IMPAIRING_COLOR;
 		}
 
 		return '#9CA3AF';
@@ -172,25 +183,25 @@
 	const axisY = $derived(TOP_MARGIN + (rowSymbols.length * CELL) / 2);
 </script>
 
-<div class="w-full">
+<div class="w-full" bind:clientWidth={chartWidth}>
 	<div class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-500">
 		<span class="inline-flex items-center gap-1.5">
-			<span class="h-2.5 w-2.5 rounded-sm bg-[#0C7BDC]"></span>
+			<span class="h-2.5 w-2.5 rounded-sm" style:background-color={IMPROVING_COLOR}></span>
 			Supportive
 		</span>
 
 		<span class="inline-flex items-center gap-1.5">
-			<span class="h-2.5 w-2.5 rounded-sm bg-[#DC3220]"></span>
-			Limiting
+			<span class="h-2.5 w-2.5 rounded-sm" style:background-color={IMPAIRING_COLOR}></span> Limiting
 		</span>
 
 		<span>Darker = larger contribution</span>
 	</div>
 
 	<svg
+		width={svgWidth}
+		height={svgHeight}
 		viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-		preserveAspectRatio="xMidYMin meet"
-		class="block h-auto w-full"
+		class="block max-w-none"
 		aria-label="SHAP values heatmap"
 	>
 		<!-- ── Column headers (rotated -45°) ──────────────────────────────── -->
@@ -202,7 +213,7 @@
 				y={TOP_MARGIN - 10}
 				text-anchor="middle"
 				dominant-baseline="middle"
-				font-size="10"
+				class="text-xs"
 				fill="#374151"
 			>
 				<title>{colLabels[ci]}</title>
@@ -216,7 +227,7 @@
 			y={9}
 			text-anchor="middle"
 			dominant-baseline="middle"
-			font-size="9"
+			class="text-xs"
 			fill="#6B7280"
 			font-weight="500"
 		>
@@ -235,7 +246,7 @@
 				y={cy}
 				text-anchor="end"
 				dominant-baseline="middle"
-				font-size="10"
+				class="text-xs"
 				fill={'#374151'}
 				font-weight={'normal'}
 			>
@@ -273,11 +284,11 @@
 					y={ry + CELL / 2}
 					text-anchor="middle"
 					dominant-baseline="middle"
-					font-size="10"
+					class="text-xs"
 					fill={textFill(row, col)}
 					pointer-events="none"
 				>
-					{value > 0 ? '+' : ''}{value.toFixed(2)}
+					{value > 0 ? '+' : ''}{formatNumber(value)}
 				</text>
 
 				<!-- Best-lever star -->
@@ -311,7 +322,7 @@
 			transform={`rotate(-90,14,${axisY})`}
 			text-anchor="middle"
 			dominant-baseline="middle"
-			font-size="9"
+			class="text-xs"
 			fill="#6B7280"
 			font-weight="500"
 		>

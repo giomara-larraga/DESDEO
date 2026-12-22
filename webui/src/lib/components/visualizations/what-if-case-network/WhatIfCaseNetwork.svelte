@@ -45,6 +45,7 @@
 	import { onMount } from 'svelte';
 	import * as d3 from 'd3';
 	import { IMPAIRING_COLOR, IMPROVING_COLOR } from '$lib/constants';
+	import { formatNumber } from '$lib/helpers';
 
 	type ObjectiveNode = {
 		symbol: string;
@@ -91,7 +92,9 @@
 	let width = $state(500);
 	let height = $state(220);
 
-	let nodeRadius = $derived(Math.max(22, Math.min(32, height * 0.14)));
+	//let nodeRadius = $derived(Math.max(22, Math.min(32, height * 0.14)));
+
+	let nodeRadius = $derived(Math.max(28, Math.min(40, height * 0.16)));
 
 	let activeNodeSymbol = $state<string | null>(null);
 
@@ -107,14 +110,14 @@
 		const abs = Math.abs(value);
 
 		if (mode === 'percent') {
-			if (value > 0) return `+${abs.toFixed(2)}%`;
-			if (value < 0) return `-${abs.toFixed(2)}%`;
-			return '0.00%';
+			if (value > 0) return `+${formatNumber(abs)}%`;
+			if (value < 0) return `-${formatNumber(abs)}%`;
+			return `${formatNumber(0.0)}%`;
 		}
 
-		if (value > 0) return `+${abs.toFixed(3)}`;
-		if (value < 0) return `-${abs.toFixed(3)}`;
-		return '0.000';
+		if (value > 0) return `+${formatNumber(abs)}`;
+		if (value < 0) return `-${formatNumber(abs)}`;
+		return `${formatNumber(0.0)}`;
 	}
 
 	function setActiveNode(symbol: string) {
@@ -448,7 +451,7 @@
 				return (source.y + target.y) / 2 - 9;
 			})
 			.attr('text-anchor', 'middle')
-			.attr('font-size', 11)
+			.attr('class', 'text-xs')
 			.attr('font-weight', 600)
 			.attr('fill', (link) => changeColor(link))
 			.attr('opacity', (link) => {
@@ -606,7 +609,7 @@
 			.attr('dominant-baseline', 'middle')
 			.attr('y', (node) => (nodeRoleLabel(node.id) ? -5 : 0))
 			.attr('font-weight', 700)
-			.attr('font-size', 12)
+			.attr('class', 'text-xs')
 			.attr('fill', '#111827')
 			.attr('pointer-events', 'none')
 			.text((node) => (node.id === disabledNodeSymbol ? `${node.label}` : node.label));
@@ -620,7 +623,7 @@
 			.attr('text-anchor', 'middle')
 			.attr('dominant-baseline', 'middle')
 			.attr('y', 10)
-			.attr('font-size', 8)
+			.attr('class', 'text-xs')
 			.attr('font-weight', 600)
 			.attr('fill', (node) => (node.id === activeNodeSymbol ? '#b45309' : '#6b7280'))
 			.attr('pointer-events', 'none')
@@ -631,21 +634,22 @@
 			.append('text')
 			.attr('text-anchor', 'middle')
 			.attr('y', nodeRadius + 14)
-			.attr('font-size', 9)
+			.attr('class', 'text-xs')
 			.attr('font-weight', 600)
 			.attr('fill', '#b45309')
 			.attr('pointer-events', 'none')
-			.text(`relaxed by ${activeCase?.impairmentMagnitude.toFixed(3)}`);
+			.text(`relaxed by ${formatNumber(activeCase?.impairmentMagnitude)}`);
 
 		nodeGroup
 			.filter((node) => node.id === activeNodeSymbol && activeCase != null)
 			.append('text')
 			.attr('text-anchor', 'middle')
 			.attr('y', nodeRadius + 26)
-			.attr('font-size', 8)
+			.attr('class', 'text-xs')
+			.attr('font-weight', 600)
 			.attr('fill', '#6b7280')
 			.attr('pointer-events', 'none')
-			.text(`desired → ${activeCase?.impairedTargetValue.toFixed(3)}`);
+			.text(`desired → ${formatNumber(activeCase?.impairedTargetValue)}`);
 	}
 
 	let resizeObserver: ResizeObserver | null = null;
@@ -694,7 +698,7 @@
 				{/if}
 			</div>
 
-			<div class="mt-0.5 text-[11px] leading-relaxed text-gray-500">
+			<div class="mt-0.5 text-xs leading-relaxed text-gray-500">
 				{#if activeNodeName}
 					Arrows show the resulting changes in the achieved values.
 				{:else}
@@ -706,7 +710,7 @@
 		{#if activeNodeSymbol}
 			<button
 				type="button"
-				class="shrink-0 rounded bg-gray-100 px-2 py-0.5 text-[11px] text-gray-700 hover:bg-gray-200"
+				class="shrink-0 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-200"
 				onclick={() => {
 					activeNodeSymbol = null;
 					onSelectNode?.(null);
@@ -718,7 +722,7 @@
 	</div>
 
 	{#if activeCaseHasNoChanges}
-		<div class="mb-2 rounded bg-gray-50 px-2 py-1.5 text-[11px] text-gray-600">
+		<div class="mb-2 rounded bg-gray-50 px-2 py-1.5 text-xs text-gray-600">
 			Relaxing this desired value produced no change in the achieved values in this what-if run.
 		</div>
 	{/if}

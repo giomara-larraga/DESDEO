@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { scaleLinear } from 'd3-scale';
 	import { formatNumber } from '$lib/helpers';
+	import { IMPROVING_COLOR, IMPAIRING_COLOR, NEUTRAL_COLOR } from '$lib/constants';
 
 	interface Props {
 		objectiveName: string;
@@ -58,9 +59,9 @@
 	});
 
 	let statusColor = $derived.by(() => {
-		if (status === 'better') return '#15803d'; // green
-		if (status === 'worse') return '#d97706'; // amber
-		return '#6b7280'; // gray
+		if (status === 'better') return IMPROVING_COLOR; // blue
+		if (status === 'worse') return IMPAIRING_COLOR; // red
+		return NEUTRAL_COLOR; // gray
 	});
 
 	let domain = $derived.by<[number, number]>(() => {

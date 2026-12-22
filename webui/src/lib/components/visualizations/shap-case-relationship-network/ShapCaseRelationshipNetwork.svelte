@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import * as d3 from 'd3';
+	import { IMPROVING_COLOR, IMPAIRING_COLOR } from '$lib/constants';
+	import { formatNumber } from '$lib/helpers';
 
 	type ObjectiveItem = {
 		symbol: string;
@@ -95,21 +97,21 @@
 			return 'n/a';
 		}
 
-		return value.toFixed(3);
+		return formatNumber(value);
 	}
 
 	function formatSigned(value: number): string {
 		const absolute = Math.abs(value);
 
 		if (value > 0) {
-			return `+${absolute.toFixed(3)}`;
+			return `+${formatNumber(absolute)}`;
 		}
 
 		if (value < 0) {
-			return `-${absolute.toFixed(3)}`;
+			return `-${formatNumber(absolute)}`;
 		}
 
-		return '0.000';
+		return formatNumber(0.0);
 	}
 
 	function truncateLabel(label: string, maximumLength = 14): string {
@@ -172,7 +174,7 @@
 	}
 
 	function contributionColor(type: LinkType): string {
-		return type === 'supportive' ? '#0C7BDC' : '#DC3220';
+		return type === 'supportive' ? IMPROVING_COLOR : IMPAIRING_COLOR;
 	}
 
 	function isNodeConnected(nodeId: string, links: NetworkLink[]): boolean {
@@ -356,7 +358,7 @@
 			.append('text')
 			.attr('x', leftX)
 			.attr('y', 17)
-			.attr('font-size', 10)
+			.attr('class', 'text-xs')
 			.attr('font-weight', 600)
 			.attr('fill', '#6B7280')
 			.text('Desired values');
@@ -365,7 +367,7 @@
 			.append('text')
 			.attr('x', rightX)
 			.attr('y', 17)
-			.attr('font-size', 10)
+			.attr('class', 'text-xs')
 			.attr('font-weight', 600)
 			.attr('fill', '#6B7280')
 			.text('Achieved values');
@@ -377,7 +379,7 @@
 				.attr('y', height / 2)
 				.attr('text-anchor', 'middle')
 				.attr('fill', '#6B7280')
-				.attr('font-size', 11)
+				.attr('class', 'text-xs')
 				.text('No contributions are available.');
 
 			return;
@@ -496,7 +498,7 @@
 				return (anchorRight(source).y + anchorLeft(target).y) / 2 - 7;
 			})
 			.attr('text-anchor', 'middle')
-			.attr('font-size', 9)
+			.attr('class', 'text-xs')
 			.attr('font-weight', 600)
 			.attr('fill', (link) => contributionColor(link.type))
 			.attr('stroke', '#FFFFFF')
@@ -560,7 +562,7 @@
 			.attr('x', BOX_WIDTH / 2)
 			.attr('y', 17)
 			.attr('text-anchor', 'middle')
-			.attr('font-size', 10)
+			.attr('class', 'text-xs')
 			.attr('font-weight', 600)
 			.attr('fill', '#1F2937')
 			.attr('pointer-events', 'none')
@@ -573,7 +575,7 @@
 			.attr('x', BOX_WIDTH / 2)
 			.attr('y', 32)
 			.attr('text-anchor', 'middle')
-			.attr('font-size', 9)
+			.attr('class', 'text-xs')
 			.attr('fill', '#6B7280')
 			.attr('pointer-events', 'none')
 			.text((node) => formatValue(node.value));
@@ -670,16 +672,16 @@
 
 	{#if showLegend}
 		<div
-			class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-gray-500"
+			class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500"
 			aria-label="Contribution relationship legend"
 		>
 			<span class="inline-flex items-center gap-1.5">
-				<span class="h-0.5 w-4 rounded-full bg-[#0C7BDC]" aria-hidden="true"></span>
+				<span class="h-0.5 w-4 rounded-full bg-[${IMPROVING_COLOR}]" aria-hidden="true"></span>
 				Supportive
 			</span>
 
 			<span class="inline-flex items-center gap-1.5">
-				<span class="h-0.5 w-4 rounded-full bg-[#DC3220]" aria-hidden="true"></span>
+				<span class="h-0.5 w-4 rounded-full bg-[${IMPAIRING_COLOR}]" aria-hidden="true"></span>
 				Limiting
 			</span>
 
@@ -694,14 +696,14 @@
 
 			{#if suggestedDesiredValueSymbol}
 				<span class="inline-flex items-center gap-1">
-					<span class="font-semibold text-amber-600" aria-hidden="true"> ★ </span>
+					<span class="font-semibold text-black" aria-hidden="true"> ★ </span>
 					R-XIMO suggestion
 				</span>
 			{/if}
 
 			{#if targetObjectiveSymbol}
 				<span class="inline-flex items-center gap-1">
-					<span class="font-semibold text-blue-700" aria-hidden="true"> ❤︎ </span>
+					<span class="font-semibold text-black" aria-hidden="true"> ❤︎ </span>
 					Selected achieved value
 				</span>
 			{/if}

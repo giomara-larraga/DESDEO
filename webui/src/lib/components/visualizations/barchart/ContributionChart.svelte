@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { scaleBand, scaleLinear } from 'd3-scale';
 	import { formatNumber } from '$lib/helpers';
+	import { IMPROVING_COLOR, IMPAIRING_COLOR } from '$lib/constants';
 
 	type ContributionRow = {
 		symbol: string;
@@ -120,7 +121,7 @@
 			<g>
 				<title>
 					{row.name}: {row.helpScore >= 0 ? 'supportive' : 'limiting'} contribution,
-					{formatNumber(Math.abs(row.helpScore), digits)}
+					{formatNumber(Math.abs(row.helpScore))}
 					{suggested ? ' — R-XIMO suggested candidate' : ''}
 				</title>
 
@@ -131,10 +132,8 @@
 					width={barWidth}
 					height={Math.max(barHeight(row.helpScore), 1)}
 					rx="2"
-					fill={row.helpScore >= 0 ? '#3b82f6' : '#ef4444'}
+					fill={row.helpScore >= 0 ? IMPROVING_COLOR : IMPAIRING_COLOR}
 					opacity="0.8"
-					stroke={suggested ? '#d97706' : 'none'}
-					stroke-width={suggested ? 2.5 : 0}
 				/>
 
 				<!-- Contribution magnitude -->
@@ -152,13 +151,16 @@
 				</text> -->
 
 				<!-- R-XIMO suggested candidate -->
+
 				{#if suggested}
 					<text
 						x={barX + barWidth / 2}
-						y={zeroY - 4}
+						y={row.helpScore >= 0
+							? barY(row.helpScore) - 5
+							: barY(row.helpScore) + barHeight(row.helpScore) + 11}
 						text-anchor="middle"
-						font-size="11"
-						fill="#d97706"
+						class="text-xs"
+						fill="#4b5563"
 						font-weight="700"
 					>
 						★
@@ -170,25 +172,26 @@
 					x={barX + barWidth / 2}
 					y={height - 20}
 					text-anchor="middle"
-					font-size="9"
+					class="text-xs"
 					font-weight={suggested ? '700' : '500'}
-					fill={suggested ? '#b45309' : '#4b5563'}
+					fill={suggested ? '#4b5563' : '#4b5563'}
 				>
 					{row.name}
 				</text>
 
 				<!-- Suggested marker label -->
-				{#if suggested}
+				<!-- {#if suggested}
 					<text
 						x={barX + barWidth / 2}
 						y={height - 8}
 						text-anchor="middle"
-						font-size="7"
-						fill="#b45309"
+						font-size="11"
+						fill="#4b5563"
+						font-weight="700"
 					>
-						suggested
+						★
 					</text>
-				{/if}
+				{/if} -->
 			</g>
 		{/each}
 
@@ -197,20 +200,20 @@
  -->
 	</svg>
 
-	<div class="mt-1 flex justify-center gap-4 text-[10px] text-gray-500">
+	<div class="mt-1 flex justify-center gap-4 text-xs text-gray-500">
 		<span>
-			<span class="font-semibold text-blue-700">↑</span>
-			supportive
+			<span class="font-semibold text-xs text-[{IMPROVING_COLOR}]">↑</span>
+			Supportive
 		</span>
 
 		<span>
-			<span class="font-semibold text-red-700">↓</span>
-			limiting
+			<span class="font-semibold text-xstext-[{IMPAIRING_COLOR}]">↓</span>
+			Limiting
 		</span>
 
 		{#if suggestedDesiredValueName}
 			<span>
-				<span class="font-semibold text-amber-600">★</span>
+				<span class="font-semibold text-xs">★</span>
 				Suggestion
 			</span>
 		{/if}

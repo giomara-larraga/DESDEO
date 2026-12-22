@@ -208,7 +208,7 @@
 							Thicker = larger contribution
 						</span>
 						<span class="inline-flex items-center gap-1">
-							<span class="font-semibold text-blue-700" aria-hidden="true"> ❤︎ </span>
+							<span class="font-semibold text-black" aria-hidden="true"> ❤︎ </span>
 							Selected achieved value
 						</span>
 					</div>

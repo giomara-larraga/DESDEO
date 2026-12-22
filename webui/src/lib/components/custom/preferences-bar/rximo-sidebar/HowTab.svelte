@@ -135,7 +135,7 @@
 				</span>
 
 				<span class="inline-flex items-center gap-1.5">
-					<span class="text-md font-semibold text-blue-700" aria-hidden="true"> ◆ </span>
+					<span class="text-md font-semibold text-black" aria-hidden="true"> ◆ </span>
 					Selected objective
 				</span>
 			</div>

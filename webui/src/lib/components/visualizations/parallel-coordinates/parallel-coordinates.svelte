@@ -235,19 +235,18 @@
 					.style('fill', '#333')
 					.text(dim.name);
 
-				// Add an arrow if direction is specified
+				// Add max or min next to the objective name to indicate optimization direction
 				if (dim.direction) {
 					const arrowX = x; // Rough estimate of text width
 					svgElement
-						.append('path')
-						.attr(
-							'd',
-							dim.direction === 'max'
-								? `M${arrowX - 5},8 L${arrowX},0 L${arrowX + 5},8` // Up arrow
-								: `M${arrowX - 5},0 L${arrowX},8 L${arrowX + 5},0` // Down arrow
-						)
-						.attr('fill', '#333')
-						.attr('stroke', 'none');
+						.append('text')
+						.attr('class', 'direction-label')
+						.attr('x', arrowX) // Position in the next line after the axis name
+						.attr('y', 8) // position below the axis name
+						.attr('text-anchor', 'start')
+						.style('font-size', '11px')
+						.style('fill', '#666')
+						.text(dim.direction === 'max' ? '(max)' : '(min)');
 				}
 			}
 		});

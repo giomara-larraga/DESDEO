@@ -25,6 +25,8 @@
 		tolerance = 1e-10
 	}: Props = $props();
 
+	import { IMPROVING_COLOR, IMPAIRING_COLOR } from '$lib/constants';
+	import { formatNumber } from '$lib/helpers';
 	// Keep the selected objective first, but preserve the order
 	// of all remaining objectives.
 	let orderedDeltas = $derived.by(() => {
@@ -72,12 +74,12 @@
 	}
 
 	function formatSigned(value: number): string {
-		const absolute = Math.abs(value).toFixed(valueDigits);
+		const absolute = formatNumber(Math.abs(value));
 
 		if (value > 0) return `+${absolute}`;
 		if (value < 0) return `-${absolute}`;
 
-		return Number(0).toFixed(valueDigits);
+		return formatNumber(0);
 	}
 
 	function formatSignedPercent(value: number | null): string {
@@ -85,12 +87,12 @@
 			return 'n/a';
 		}
 
-		const absolute = Math.abs(value).toFixed(percentDigits);
+		const absolute = formatNumber(Math.abs(value));
 
 		if (value > 0) return `+${absolute}%`;
 		if (value < 0) return `-${absolute}%`;
 
-		return `${Number(0).toFixed(percentDigits)}%`;
+		return `${formatNumber(0)}%`;
 	}
 
 	function formattedValue(delta: ScenarioDelta): string {
@@ -106,7 +108,7 @@
 
 <div class="w-full">
 	<!-- Axis labels -->
-	<div class="mb-1 grid grid-cols-[84px_1fr_76px] items-end gap-2 text-[10px] text-gray-400">
+	<div class="mb-1 grid grid-cols-[84px_1fr_76px] items-end gap-2 text-xs text-gray-400">
 		<span>Achieved value</span>
 
 		<div class="grid grid-cols-3">
@@ -133,17 +135,19 @@
 				}`}
 			>
 				<!-- Objective -->
-				<div class="min-w-0" title={delta.name}>
+				<div class="min-w-0 text-xs" title={delta.name}>
 					<div class="flex items-center gap-1">
 						{#if selected}
-							<span class="shrink-0 font-semibold text-blue-700" aria-label="Selected objective">
+							<span class="shrink-0 font-semibold text-black" aria-label="Selected objective">
 								◆
 							</span>
 						{/if}
 
 						<span
 							class={`truncate ${
-								selected ? 'font-semibold text-gray-900' : 'font-medium text-gray-700'
+								selected
+									? 'font-semibold text-xs text-gray-900'
+									: 'font-medium text-xs text-gray-700'
 							}`}
 						>
 							{delta.name}
@@ -171,14 +175,14 @@
 					{:else if delta.isImprovement}
 						<!-- Improvement extends right -->
 						<div
-							class="absolute left-1/2 top-1/2 h-2.5 -translate-y-1/2 rounded-r bg-[#0C7BDC]"
+							class="absolute left-1/2 top-1/2 h-2.5 -translate-y-1/2 rounded-r bg-[{IMPROVING_COLOR}]"
 							style={`width: ${width}%`}
 							aria-hidden="true"
 						></div>
 					{:else}
 						<!-- Worsening extends left -->
 						<div
-							class="absolute right-1/2 top-1/2 h-2.5 -translate-y-1/2 rounded-l bg-[#DC3220]"
+							class="absolute right-1/2 top-1/2 h-2.5 -translate-y-1/2 rounded-l bg-[{IMPAIRING_COLOR}]"
 							style={`width: ${width}%`}
 							aria-hidden="true"
 						></div>
@@ -191,8 +195,8 @@
 						value == null || unchanged
 							? 'text-gray-500'
 							: delta.isImprovement
-								? 'text-[#0C7BDC]'
-								: 'text-[#DC3220]'
+								? `text-[${IMPROVING_COLOR}]`
+								: `text-[${IMPAIRING_COLOR}]`
 					}`}
 				>
 					{formattedValue(delta)}
@@ -202,14 +206,14 @@
 	</div>
 
 	<!-- Legend -->
-	<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-gray-500">
+	<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
 		<span class="inline-flex items-center gap-1">
-			<span class="h-0.5 w-3 bg-[#0C7BDC]" aria-hidden="true"></span>
+			<span class="h-0.5 w-3 bg-[{IMPROVING_COLOR}]" aria-hidden="true"></span>
 			Improved
 		</span>
 
 		<span class="inline-flex items-center gap-1">
-			<span class="h-0.5 w-3 bg-[#DC3220]" aria-hidden="true"></span>
+			<span class="h-0.5 w-3 bg-[{IMPAIRING_COLOR}]" aria-hidden="true"></span>
 			Worsened
 		</span>
 
@@ -219,7 +223,7 @@
 		</span>
 
 		<span class="inline-flex items-center gap-1">
-			<span class="font-semibold text-blue-700" aria-hidden="true"> ◆ </span>
+			<span class="font-semibold text-black" aria-hidden="true"> ◆ </span>
 			Selected objective
 		</span>
 	</div>
